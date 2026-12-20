@@ -32,8 +32,12 @@ Statuses follow the strict engineering policy: nothing is marked **Tested** on r
 ```powershell
 # Using Python 3.11+ / 3.12+ virtual environment
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe iMirror-Studio\run.py
+.\.venv\Scripts\python.exe run.py
 ```
+
+After setup, start the app without opening Visual Studio Code by double-clicking
+`Start iMirror Studio.bat` in the project folder. This uses the project's `.venv`;
+keep the project folder and its `.venv` together.
 
 For full **FairPlay v3 encrypted iPhone AirPlay 2 mirroring** on Windows:
 1. Install a Windows build of **UxPlay** (GPLv3), such as `leapbtw/uxplay-windows`, or compile `FDH2/UxPlay` via MSYS2.

@@ -64,13 +64,11 @@ class UxPlayWindowCapturer:
 
     def _find_target_hwnd(self) -> int:
         user32 = ctypes.windll.user32
-        found_hwnd = 0
-        hint = self.window_title_hint.lower()
+        candidates: list[tuple[int, int, int]] = []
 
         WNDENUMPROC = ctypes.WINFUNCTYPE(ctypes.c_bool, wintypes.HWND, wintypes.LPARAM)
 
         def callback(hwnd, _lparam):
-            nonlocal found_hwnd
             if not user32.IsWindowVisible(hwnd):
                 return True
             length = user32.GetWindowTextLengthW(hwnd)
@@ -79,18 +77,24 @@ class UxPlayWindowCapturer:
             buf = ctypes.create_unicode_buffer(length + 1)
             user32.GetWindowTextW(hwnd, buf, length + 1)
             title = buf.value
-            tl = title.lower()
-            # Never capture iMirror Studio's own dashboard window
-            if "imirror studio" in tl:
+            priority = _window_title_priority(title, self.window_title_hint)
+            if not priority:
                 return True
-            if (hint and hint in tl) or "uxplay" in tl or "direct3d11 renderer" in tl:
-                found_hwnd = int(hwnd)
-                return False
+
+            rect = wintypes.RECT()
+            if not user32.GetClientRect(hwnd, ctypes.byref(rect)):
+                return True
+            width = rect.right - rect.left
+            height = rect.bottom - rect.top
+            if width < 100 or height < 100 or width > 4096 or height > 4096:
+                return True
+
+            candidates.append((priority, width * height, int(hwnd)))
             return True
 
         cb = WNDENUMPROC(callback)
         user32.EnumWindows(cb, 0)
-        return found_hwnd
+        return max(candidates)[2] if candidates else 0
 
     def _loop(self) -> None:
         interval = 1.0 / self.target_fps
@@ -117,6 +121,19 @@ class UxPlayWindowCapturer:
                 time.sleep(sleep_for)
             elif hwnd:
                 self.pipeline.record_drop(1)
+
+
+def _window_title_priority(title: str, hint: str) -> int:
+    lowered = title.lower()
+    if "imirror studio" in lowered or "uxplay-windows" in lowered:
+        return 0
+    if hint and hint.lower() in lowered:
+        return 3
+    if "direct3d11 renderer" in lowered:
+        return 2
+    if "uxplay" in lowered:
+        return 1
+    return 0
 
 
 class _BITMAPINFOHEADER(ctypes.Structure):
