@@ -104,7 +104,7 @@ class IMirrorApplication(QObject):
         # Periodic UI refresh (video frames @ ~30ms, telemetry/meters @ 100ms)
         self._video_timer = QTimer(self)
         self._video_timer.timeout.connect(self._tick_video)
-        self._video_timer.start(33)
+        self._video_timer.start(16)
 
         self._ui_timer = QTimer(self)
         self._ui_timer.timeout.connect(self._tick_telemetry)
@@ -340,6 +340,7 @@ class IMirrorApplication(QObject):
         self._ui_timer.stop()
         self.window_capturer.stop()
         self.session_manager.stop()
+        self.video_pipeline.close()
         self.vcam.stop()
         self.obs_server.stop()
         self.audio_mixer.stop()

@@ -51,6 +51,33 @@ class VideoPipeline:
         self._listeners: list[Callable[[int], None]] = []
         self._cv2 = _try_import_cv2()
         self._jpeg_event = threading.Condition(self._lock)
+        self._encoder_stop = threading.Event()
+        self._encoder_thread = threading.Thread(
+            target=self._jpeg_encoder_loop,
+            name="video-jpeg-encoder",
+            daemon=True,
+        )
+        self._encoder_thread.start()
+
+    def close(self) -> None:
+        self._encoder_stop.set()
+        with self._lock:
+            self._jpeg_event.notify_all()
+
+    def _jpeg_encoder_loop(self) -> None:
+        while not self._encoder_stop.is_set():
+            with self._lock:
+                if self._latest_jpeg_seq == self._latest_seq or self._latest_frame is None:
+                    self._jpeg_event.wait(timeout=0.25)
+                    continue
+                seq = self._latest_seq
+                frame = self._latest_frame
+
+            jpeg = encode_rgb_to_jpeg(frame, quality=self.jpeg_quality, cv2_mod=self._cv2)
+            with self._lock:
+                if seq >= self._latest_jpeg_seq:
+                    self._latest_jpeg = jpeg
+                    self._latest_jpeg_seq = seq
 
     def add_frame_listener(self, callback: Callable[[int], None]) -> None:
         with self._lock:

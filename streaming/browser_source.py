@@ -92,7 +92,7 @@ def render_browser_source_html(ws_port: int, sample_rate: int = 48000) -> str:
 
   connectVideo();
   pollStatus();
-  setInterval(pollStatus, 1000);
+  setInterval(pollStatus, 250);
 
   // Live PCM16 stereo audio playback over local WebSocket
   let audioCtx = null;
@@ -105,7 +105,7 @@ def render_browser_source_html(ws_port: int, sample_rate: int = 48000) -> str:
         sampleRate: {sample_rate},
         latencyHint: "interactive"
       }});
-      nextPlayTime = audioCtx.currentTime + 0.04;
+      nextPlayTime = audioCtx.currentTime + 0.02;
     }}
     if (audioCtx.state === "suspended") {{
       audioCtx.resume().catch(() => {{ audioBtn.style.display = "block"; }});
@@ -130,7 +130,7 @@ def render_browser_source_html(ws_port: int, sample_rate: int = 48000) -> str:
       src.connect(audioCtx.destination);
       const now = audioCtx.currentTime;
       if (nextPlayTime < now || nextPlayTime > now + 0.25) {{
-        nextPlayTime = now + 0.03;
+        nextPlayTime = now + 0.015;
       }}
       src.start(nextPlayTime);
       nextPlayTime += buf.duration;

@@ -37,6 +37,8 @@ class UxPlayWindowCapturer:
         self._running = False
         self._thread: threading.Thread | None = None
         self.last_hwnd: int = 0
+        self._cached_hwnd: int = 0
+        self._next_hwnd_scan: float = 0.0
 
     @property
     def running(self) -> bool:
@@ -94,7 +96,16 @@ class UxPlayWindowCapturer:
         interval = 1.0 / self.target_fps
         while self._running:
             t0 = time.monotonic()
-            hwnd = self._find_target_hwnd()
+            if time.monotonic() >= self._next_hwnd_scan or not self._cached_hwnd:
+                hwnd = self._find_target_hwnd()
+                self._cached_hwnd = hwnd
+                self._next_hwnd_scan = time.monotonic() + 1.0
+            else:
+                hwnd = self._cached_hwnd
+                if not ctypes.windll.user32.IsWindow(hwnd):
+                    hwnd = 0
+                    self._cached_hwnd = 0
+                    self._next_hwnd_scan = 0.0
             self.last_hwnd = hwnd
             if hwnd:
                 frame = _capture_hwnd_rgb(hwnd)

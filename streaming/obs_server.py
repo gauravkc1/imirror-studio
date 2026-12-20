@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import socket
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Callable
@@ -107,6 +108,10 @@ class OBSLocalServer:
                 self.send_header("Pragma", "no-cache")
                 self.send_header("Connection", "close")
                 self.end_headers()
+                try:
+                    self.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+                except OSError:
+                    pass
 
                 with parent._clients_lock:
                     parent.video_clients += 1

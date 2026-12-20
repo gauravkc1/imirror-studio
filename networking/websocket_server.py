@@ -103,6 +103,7 @@ def perform_ws_handshake(conn: socket.socket) -> str | None:
             "\r\n"
         )
         conn.sendall(response.encode("ascii"))
+        conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         conn.settimeout(1.0)
         return path
     except OSError:
