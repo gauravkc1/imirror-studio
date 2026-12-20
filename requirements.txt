@@ -1,0 +1,24 @@
+# iMirror Studio — Windows Dependencies
+# Python 3.11+ / 3.12+ (x64, Windows 10 / Windows 11)
+
+# --- Core Desktop UI & Audio DSP (required) ---
+PySide6>=6.6.0                # LGPLv3 — Windows desktop UI framework
+numpy>=1.26.0                 # BSD-3-Clause — real-time audio/video buffers
+sounddevice>=0.4.6            # MIT — PortAudio WASAPI input/output streams
+soxr>=0.3.7                   # LGPLv2.1+ — high-quality 48 kHz audio resampling
+psutil>=5.9.0                 # BSD-3-Clause — CPU/memory diagnostics
+
+# --- Recommended Optional Dependencies ---
+# zeroconf>=0.131.0           # LGPLv2.1 — mDNS/DNS-SD discovery (fallback built in)
+# cryptography>=42.0.0        # Apache-2.0/BSD — Ed25519/X25519 AirPlay pairing crypto
+# pyaudiowpatch>=0.2.12.6     # MIT — alternative WASAPI loopback backend (native ctypes built in)
+# pyvirtualcam>=0.11.1        # GPLv2 — OBS Virtual Camera output bridge
+# opencv-python-headless>=4.9 # Apache-2.0 — fast JPEG encoding (Qt fallback built in)
+
+# --- Testing ---
+pytest>=8.0.0                 # MIT — unit & integration tests
+
+# --- External Runtime Binaries (NOT pip packages; documented in docs/LICENSES.md) ---
+# - FFmpeg (LGPL/GPL): H.264/H.265 hardware-accelerated decoding
+# - UxPlay (GPLv3): Full AirPlay 2 screen mirroring + FairPlay receiver engine
+# - Apple Bonjour Service (optional if using native/zeroconf mDNS)
